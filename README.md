@@ -175,12 +175,12 @@ lib/
 
 ## GitHub Actions CI/CD
 
-This project uses a **manual-only** GitHub Actions setup for Android builds. Normal pushes to any branch, tags, and pull-request activity do not start a workflow or build. This keeps build execution under the maintainer’s control.
+This project uses one **manual-only** GitHub Actions workflow for Android release artifacts. Normal pushes, tags, and pull-request activity do not start a build.
 
-The **Build Android Release Artifacts** workflow (`.github/workflows/build-release.yml`) is the release-build workflow. It uses `workflow_dispatch`, so start it from **GitHub Repository → Actions → Build Android Release Artifacts → Run workflow**. Enter the branch name in the `ref` field (for example, `main`) and select **Run workflow**. The workflow checks out that latest committed ref, uses Flutter `3.41.9` and Temurin Java `17`, then runs `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build apk --release`, and `flutter build appbundle --release`.
+To create a build, open **GitHub Repository → Actions → Build Android Release Artifacts → Run workflow**, enter the already-pushed branch or tag in `ref` (for example, `main`), and run it. The workflow checks out that ref, uses Flutter `3.41.9` and Temurin Java `17`, validates the project, and generates a release APK and AAB.
 
-The resulting `app-release.apk` and `app-release.aab` are uploaded with `actions/upload-artifact@v6` as `app-release-apk` and `app-release-aab`, retained for 14 days. Download them from **Actions → successful workflow run → Artifacts**. No files are deployed or published outside GitHub. The workflow uses `actions/checkout@v6`, `actions/setup-java@v6`, `subosito/flutter-action@v2`, and `actions/upload-artifact@v6`; the upgraded GitHub-maintained actions use the supported Node 24 runtime.
+Download `app-release-apk` and `app-release-aab` from **Actions → successful workflow run → Artifacts** within 14 days. The workflow does not create GitHub Releases or deploy to any external service.
 
-`android/app/build.gradle.kts` currently has no release-keystore configuration and uses the Android debug signing configuration for release builds. Therefore, no GitHub signing secrets are required or referenced, and these release-named files are **not production-signed**. Do not add invented secrets. A future production-signing change requires an approved Gradle signing configuration first, followed by its exact credentials in **Settings → Secrets and variables → Actions**.
+The current Android release configuration uses the debug signing key; no GitHub secrets are required or referenced, and these artifacts are **not production-signed**.
 
-For troubleshooting, inspect the first failing step in the Actions log. Confirm that the selected `ref` exists, and fix dependency, analyzer, or test failures in source rather than disabling checks. See [the detailed CI/CD guide](docs/GITHUB_ACTIONS_CICD.md) for the full architecture, versions, security notes, and manual-build instructions.
+See [the detailed CI/CD guide](docs/GITHUB_ACTIONS_CICD.md) for architecture, versions, security limitations, troubleshooting, and maintenance instructions.
