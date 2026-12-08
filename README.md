@@ -170,3 +170,17 @@ lib/
 - **অপটিমিস্টিক আপডেট ও রোলব্যাক**: পঠিত মার্ক ব্যর্থ হলে পূর্বের আনরিড স্টেট ও কাউন্ট ফিরিয়ে আনা এবং `Retry` বাটনসহ স্ন্যাকবার দেখানো; ডাবল-ট্যাপ ও কনকারেন্ট রিকোয়েস্টের রেস কন্ডিশন রোধ করা।
 - **পারসিস্টেন্স ও বোনাস ফিচার**: `SharedPreferences` দিয়ে রিস্টার্টের পরেও রিড স্টেট ধরে রাখা, ইংরেজি ও বাংলা ভাষা সাপোর্ট, Light/Dark থিম, ক্যাটাগরি ফিল্টার, সোয়াইপ-টু-টগল (Undo সহ), এবং অ্যাটাচমেন্ট চিপ যুক্ত করা।
 - **যাচাই ও ডকুমেন্টেশন**: `docs/` ফোল্ডারে পূর্ণাঙ্গ টেকনিক্যাল ডকুমেন্টেশন, ইউনিট/রিপোজিটরি/উইজেট টেস্ট লেখা এবং `fvm flutter analyze` ও `fvm flutter test` চালিয়ে সব কিছু যাচাই করা।
+
+---
+
+## GitHub Actions CI/CD
+
+This project uses a **manual-only** GitHub Actions setup for Android builds. Normal pushes to any branch, tags, and pull-request activity do not start a workflow or build. This keeps build execution under the maintainer’s control.
+
+The **Build Android Release Artifacts** workflow (`.github/workflows/build-release.yml`) is the release-build workflow. It uses `workflow_dispatch`, so start it from **GitHub Repository → Actions → Build Android Release Artifacts → Run workflow**. Enter the branch name in the `ref` field (for example, `main`) and select **Run workflow**. The workflow checks out that latest committed ref, uses Flutter `3.41.9` and Temurin Java `17`, then runs `flutter pub get`, `flutter analyze`, `flutter test`, `flutter build apk --release`, and `flutter build appbundle --release`.
+
+The resulting `app-release.apk` and `app-release.aab` are uploaded with `actions/upload-artifact@v6` as `app-release-apk` and `app-release-aab`, retained for 14 days. Download them from **Actions → successful workflow run → Artifacts**. No files are deployed or published outside GitHub. The workflow uses `actions/checkout@v6`, `actions/setup-java@v6`, `subosito/flutter-action@v2`, and `actions/upload-artifact@v6`; the upgraded GitHub-maintained actions use the supported Node 24 runtime.
+
+`android/app/build.gradle.kts` currently has no release-keystore configuration and uses the Android debug signing configuration for release builds. Therefore, no GitHub signing secrets are required or referenced, and these release-named files are **not production-signed**. Do not add invented secrets. A future production-signing change requires an approved Gradle signing configuration first, followed by its exact credentials in **Settings → Secrets and variables → Actions**.
+
+For troubleshooting, inspect the first failing step in the Actions log. Confirm that the selected `ref` exists, and fix dependency, analyzer, or test failures in source rather than disabling checks. See [the detailed CI/CD guide](docs/GITHUB_ACTIONS_CICD.md) for the full architecture, versions, security notes, and manual-build instructions.
